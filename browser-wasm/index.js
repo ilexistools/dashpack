@@ -1,0 +1,269 @@
+import { loadClientConfig } from "./lib/client-config.js";
+import { persistSession, cleanupExpiredSessions, clearAllSessions, registerServiceWorker } from "./lib/session-store.js";
+import { runWorker } from "./lib/worker-client.js";
+import { assertBrowserSupport } from "./lib/ui.js";
+
+const scopeUrl = new URL("./", window.location.href);
+
+const elements = {
+  html: document.documentElement,
+  themeBtn: document.getElementById("themeBtn"),
+  themeLbl: document.getElementById("themeLbl"),
+  keyDot: document.getElementById("keyDot"),
+  keyLabel: document.getElementById("keyLabel"),
+  tabPack: document.getElementById("tabPack"),
+  tabOpen: document.getElementById("tabOpen"),
+  panelPack: document.getElementById("panelPack"),
+  panelOpen: document.getElementById("panelOpen"),
+  packInput: document.getElementById("packInput"),
+  packZone: document.getElementById("packZone"),
+  packZoneTitle: document.getElementById("packZoneTitle"),
+  packBtn: document.getElementById("packBtn"),
+  packLog: document.getElementById("packLog"),
+  openInput: document.getElementById("openInput"),
+  openZone: document.getElementById("openZone"),
+  openZoneTitle: document.getElementById("openZoneTitle"),
+  openBtn: document.getElementById("openBtn"),
+  clearBtn: document.getElementById("clearBtn"),
+  openLog: document.getElementById("openLog"),
+};
+
+let dashpackKey = "";
+
+window.switchTab = switchTab;
+window.resetLog = resetLog;
+
+boot().catch((error) => {
+  setKeyState("error", "falha na chave");
+  resetLog("packLog", `Falha ao iniciar: ${error.message}`, "err");
+  resetLog("openLog", `Falha ao iniciar: ${error.message}`, "err");
+});
+
+async function boot() {
+  assertBrowserSupport();
+  initTheme();
+  initDropzones();
+  bindEvents();
+
+  setKeyState("", "carregando...");
+  const config = await loadClientConfig();
+  dashpackKey = config.dashpackKey;
+  setKeyState("loaded", "chave ok");
+
+  await registerServiceWorker(scopeUrl);
+  await cleanupExpiredSessions();
+
+  resetLog("packLog", "Aguardando seleção de pasta…", "info");
+  resetLog("openLog", "Nenhum pacote carregado.", "info");
+}
+
+function initTheme() {
+  const saved = localStorage.getItem("dp-theme") || elements.html.getAttribute("data-theme") || "dark";
+  applyTheme(saved);
+  elements.themeBtn.addEventListener("click", () => {
+    const next = elements.html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    applyTheme(next);
+    localStorage.setItem("dp-theme", next);
+  });
+}
+
+function applyTheme(theme) {
+  elements.html.setAttribute("data-theme", theme);
+  elements.themeLbl.textContent = theme === "dark" ? "Escuro" : "Claro";
+}
+
+function initDropzones() {
+  [elements.packZone, elements.openZone].forEach((zone) => {
+    zone.addEventListener("dragover", (event) => {
+      event.preventDefault();
+      zone.classList.add("drag-over");
+    });
+    zone.addEventListener("dragleave", () => zone.classList.remove("drag-over"));
+    zone.addEventListener("drop", () => zone.classList.remove("drag-over"));
+  });
+}
+
+function bindEvents() {
+  elements.packInput.addEventListener("change", handlePackSelection);
+  elements.openInput.addEventListener("change", handleOpenSelection);
+  elements.packBtn.addEventListener("click", handlePack);
+  elements.openBtn.addEventListener("click", handleOpen);
+  elements.clearBtn.addEventListener("click", handleClearCache);
+}
+
+function switchTab(tab) {
+  const isPack = tab === "pack";
+  elements.tabPack.classList.toggle("active", isPack);
+  elements.tabOpen.classList.toggle("active", !isPack);
+  elements.panelPack.classList.toggle("active", isPack);
+  elements.panelOpen.classList.toggle("active", !isPack);
+}
+
+function handlePackSelection() {
+  const count = elements.packInput.files.length;
+  elements.packZone.classList.toggle("selected", count > 0);
+  elements.packZoneTitle.textContent = count
+    ? `${count} arquivo${count !== 1 ? "s" : ""} selecionado${count !== 1 ? "s" : ""}`
+    : "Selecionar pasta";
+  elements.packBtn.disabled = count === 0 || !dashpackKey;
+  resetLog("packLog", count ? "" : "Aguardando seleção de pasta…", "info");
+  if (count) {
+    appendLog("packLog", `${count} arquivo(s) prontos para empacotamento.`, "ok");
+  }
+}
+
+function handleOpenSelection() {
+  const file = elements.openInput.files[0];
+  elements.openZone.classList.toggle("selected", Boolean(file));
+  elements.openZoneTitle.textContent = file ? file.name : "Selecionar .dashpack";
+  elements.openBtn.disabled = !file || !dashpackKey;
+  resetLog("openLog", file ? "" : "Nenhum pacote carregado.", "info");
+  if (file) {
+    appendLog("openLog", `${file.name} · ${formatBytes(file.size)}`, "ok");
+  }
+}
+
+async function handlePack() {
+  try {
+    const files = Array.from(elements.packInput.files ?? []);
+    if (!files.length) {
+      throw new Error("Selecione uma pasta com arquivos.");
+    }
+
+    setBusy(elements.packBtn, true, "Processando…");
+    resetLog("packLog");
+    appendLog("packLog", "Iniciando Web Worker…", "info");
+
+    const payload = {
+      files: await Promise.all(files.map(async (file) => ({
+        path: file.webkitRelativePath || file.name,
+        bytes: await file.arrayBuffer(),
+      }))),
+      password: dashpackKey,
+    };
+
+    appendLog("packLog", "Worker instanciado. Aguardando conclusão…", "info");
+    const result = await runWorker("pack", payload, (message) => appendLog("packLog", message, "info"));
+
+    const blob = new Blob([result.packageBytes], { type: "application/octet-stream" });
+    downloadBlob(blob, `${result.packageName}.dashpack`);
+
+    appendLog("packLog", "Pacote gerado com sucesso.", "ok");
+    appendLog("packLog", `Arquivos: ${result.stats.fileCount}`, "ok");
+    appendLog("packLog", `Saida: ${result.packageName}.dashpack`, "ok");
+    appendLog("packLog", `Payload: ${formatBytes(result.stats.plainSize)} -> ${formatBytes(result.stats.compressedSize)}`, "ok");
+    appendLog("packLog", `Arquivo final: ${formatBytes(result.stats.outputSize)}`, "ok");
+  } catch (error) {
+    appendLog("packLog", error.message, "err");
+  } finally {
+    setBusy(elements.packBtn, false, "Gerar .dashpack");
+  }
+}
+
+async function handleOpen() {
+  try {
+    const file = elements.openInput.files[0];
+    if (!file) {
+      throw new Error("Selecione um arquivo .dashpack.");
+    }
+
+    setBusy(elements.openBtn, true, "Abrindo…");
+    resetLog("openLog");
+    appendLog("openLog", "Iniciando Web Worker…", "info");
+
+    const payload = {
+      packageBytes: await file.arrayBuffer(),
+      password: dashpackKey,
+    };
+
+    appendLog("openLog", "Worker instanciado. Aguardando conclusão…", "info");
+    const result = await runWorker("open", payload, (message) => appendLog("openLog", message, "info"));
+
+    const sessionId = crypto.randomUUID();
+    await cleanupExpiredSessions();
+    await persistSession({
+      id: sessionId,
+      packageName: result.manifest?.packageName ?? file.name.replace(/\.dashpack$/i, ""),
+      entrypoint: result.manifest?.entrypoint ?? "index.html",
+      fileCount: result.files.length,
+      files: result.files,
+    });
+
+    const previewUrl = new URL(`preview-shell.html?session=${encodeURIComponent(sessionId)}`, scopeUrl);
+    const previewWindow = window.open(previewUrl.href, "_blank", "noopener");
+    if (!previewWindow) {
+      throw new Error("O navegador bloqueou a nova guia. Permita pop-ups para este site.");
+    }
+
+    appendLog("openLog", "Pacote aberto com sucesso.", "ok");
+    appendLog("openLog", `Sessao: ${sessionId}`, "ok");
+    appendLog("openLog", `Nome: ${result.manifest?.packageName ?? "desconhecido"}`, "ok");
+    appendLog("openLog", `Arquivos: ${result.files.length}`, "ok");
+    appendLog("openLog", `Entrypoint: ${result.manifest?.entrypoint ?? "index.html"}`, "ok");
+    appendLog("openLog", `Preview: ${previewUrl.href}`, "ok");
+  } catch (error) {
+    appendLog("openLog", error.message, "err");
+  } finally {
+    setBusy(elements.openBtn, false, "Abrir em nova guia");
+  }
+}
+
+async function handleClearCache() {
+  try {
+    appendLog("openLog", "Limpando IndexedDB…", "info");
+    await clearAllSessions();
+    appendLog("openLog", "Cache local removido.", "ok");
+  } catch (error) {
+    appendLog("openLog", error.message, "err");
+  }
+}
+
+function setKeyState(stateClass, label) {
+  elements.keyDot.classList.remove("loaded", "error");
+  if (stateClass) {
+    elements.keyDot.classList.add(stateClass);
+  }
+  elements.keyLabel.textContent = label;
+  elements.packBtn.disabled = !dashpackKey || elements.packInput.files.length === 0;
+  elements.openBtn.disabled = !dashpackKey || !elements.openInput.files[0];
+}
+
+function setBusy(button, busy, busyLabel) {
+  button.disabled = busy;
+  button.textContent = busy ? busyLabel : (button === elements.packBtn ? "Gerar .dashpack" : "Abrir em nova guia");
+}
+
+function appendLog(id, message, type = "info") {
+  const target = document.getElementById(id);
+  const line = document.createElement("span");
+  line.className = `log-line ${type}`.trim();
+  line.textContent = message;
+  if (target.childNodes.length > 0) {
+    target.appendChild(document.createTextNode("\n"));
+  }
+  target.appendChild(line);
+  target.scrollTop = target.scrollHeight;
+}
+
+function resetLog(id, placeholder = "", type = "info") {
+  const target = document.getElementById(id);
+  target.innerHTML = "";
+  if (placeholder) {
+    appendLog(id, placeholder, type);
+  }
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = filename;
+  anchor.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function formatBytes(value) {
+  if (value < 1024) return `${value} B`;
+  if (value < 1024 * 1024) return `${(value / 1024).toFixed(1)} KB`;
+  return `${(value / 1024 / 1024).toFixed(2)} MB`;
+}

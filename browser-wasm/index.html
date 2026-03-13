@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DashPack Web</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ── TOKENS ── */
+    [data-theme="dark"] {
+      --bg:           #0e1117;
+      --surface:      #161b24;
+      --surface-2:    #1c2333;
+      --surface-3:    #222d3a;
+      --border:       rgba(255,255,255,0.07);
+      --border-mid:   rgba(255,255,255,0.11);
+      --border-gry:   rgba(148,163,184,0.22);
+      --text:         #e5e7eb;
+      --muted:        #7a8d99;
+      --hint:         #3a4c58;
+      --accent:       #cbd5e1;
+      --accent-dim:   rgba(148,163,184,0.10);
+      --accent-glow:  rgba(148,163,184,0.08);
+      --red:          #f87171;
+      --amber:        #fbbf24;
+      --log-bg:       #080d10;
+      --log-fg:       #cbd5e1;
+      --shadow:       0 1px 3px rgba(0,0,0,0.4), 0 8px 32px rgba(0,0,0,0.35);
+      --shadow-sm:    0 1px 2px rgba(0,0,0,0.3);
+      --nav-bg:       rgba(14,17,23,0.88);
+    }
+
+    [data-theme="light"] {
+      --bg:           #f0f4f1;
+      --surface:      #ffffff;
+      --surface-2:    #f5f8f5;
+      --surface-3:    #eaf0ea;
+      --border:       rgba(0,0,0,0.08);
+      --border-mid:   rgba(0,0,0,0.13);
+      --border-gry:   rgba(71,85,105,0.18);
+      --text:         #141923;
+      --muted:        #5b6472;
+      --hint:         #94a3b8;
+      --accent:       #374151;
+      --accent-dim:   rgba(75,85,99,0.09);
+      --accent-glow:  rgba(75,85,99,0.05);
+      --red:          #c0392b;
+      --amber:        #9a6c00;
+      --log-bg:       #f4f8f5;
+      --log-fg:       #374151;
+      --shadow:       0 1px 3px rgba(0,0,0,0.06), 0 8px 32px rgba(0,0,0,0.08);
+      --shadow-sm:    0 1px 2px rgba(0,0,0,0.05);
+      --nav-bg:       rgba(240,244,241,0.90);
+    }
+
+    :root {
+      --radius:    10px;
+      --radius-sm: 7px;
+      --radius-xs: 5px;
+      --ease:      cubic-bezier(.4,0,.2,1);
+      --dur:       0.18s;
+    }
+
+    /* ── BASE ── */
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: "DM Sans", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(16px, 4vw, 48px);
+      background: var(--nav-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+    }
+
+    .brand-icon {
+      width: 30px; height: 30px;
+      background: var(--accent-dim);
+      border: 1px solid var(--border-gry);
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: background var(--dur) var(--ease);
+    }
+
+    .brand-icon svg { width: 14px; height: 14px; fill: var(--accent); }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      transition: color var(--dur) var(--ease);
+    }
+
+    .brand-name b { color: var(--accent); font-weight: 600; }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .key-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-family: "DM Mono", monospace;
+      font-size: 11px;
+      color: var(--muted);
+      transition: all var(--dur) var(--ease);
+    }
+
+    .key-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--hint);
+      flex-shrink: 0;
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+
+    .key-dot.loaded { background: var(--accent); box-shadow: 0 0 7px rgba(203,213,225,0.5); }
+    .key-dot.error  { background: var(--red); }
+
+    /* Theme toggle */
+    .theme-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .theme-lbl {
+      font-size: 12px;
+      color: var(--muted);
+      transition: color var(--dur) var(--ease);
+    }
+
+    @media (max-width: 480px) { .theme-lbl { display: none; } }
+
+    .toggle {
+      position: relative;
+      width: 44px; height: 24px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-mid);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all var(--dur) var(--ease);
+      flex-shrink: 0;
+    }
+
+    .toggle::after {
+      content: '';
+      position: absolute;
+      top: 3px; left: 3px;
+      width: 16px; height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      transition: transform var(--dur) var(--ease);
+    }
+
+    [data-theme="light"] .toggle::after { transform: translateX(20px); }
+
+    /* ── MAIN ── */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: clamp(28px, 5vw, 56px) clamp(16px, 4vw, 48px) 64px;
+    }
+
+    /* ── PAGE HEADER ── */
+    .page-head {
+      margin-bottom: 28px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: "DM Mono", monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .eyebrow::before {
+      content: '';
+      width: 14px; height: 1px;
+      background: currentColor;
+      opacity: 0.5;
+    }
+
+    .page-head h1 {
+      font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      color: var(--text);
+      margin-bottom: 8px;
+      transition: color var(--dur) var(--ease);
+    }
+
+    .page-head p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 60ch;
+    }
+
+    /* ── TABS ── */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 16px;
+      max-width: 340px;
+    }
+
+    .tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      font-family: "DM Sans", sans-serif;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all var(--dur) var(--ease);
+      letter-spacing: 0.01em;
+    }
+
+    .tab:hover { color: var(--text); background: var(--surface-2); border-color: var(--border); }
+
+    .tab.active {
+      color: var(--accent);
+      background: var(--accent-dim);
+      border-color: var(--border-gry);
+      font-weight: 500;
+    }
+
+    .tab svg { width: 13px; height: 13px; fill: currentColor; flex-shrink: 0; }
+
+    /* ── PANEL ── */
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: clamp(18px, 3vw, 28px);
+      box-shadow: var(--shadow);
+      transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+    }
+
+    /* ── SECTION LABEL ── */
+    .section-label {
+      font-family: "DM Mono", monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--hint);
+      margin-bottom: 10px;
+      transition: color var(--dur) var(--ease);
+    }
+
+    /* ── DROPZONE ── */
+    .dropzone {
+      position: relative;
+      border: 1.5px dashed var(--border-mid);
+      border-radius: var(--radius);
+      background: var(--surface-2);
+      padding: clamp(24px, 4vw, 36px) 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+      margin-bottom: 12px;
+    }
+
+    .dropzone:hover, .dropzone.drag-over {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+    }
+
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .dz-icon {
+      width: 38px; height: 38px;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 10px;
+      transition: all 0.2s var(--ease);
+    }
+
+    .dz-icon svg { width: 16px; height: 16px; fill: var(--muted); transition: fill 0.2s; }
+
+    .dropzone.selected .dz-icon { background: var(--accent-dim); border-color: var(--border-gry); }
+    .dropzone.selected .dz-icon svg { fill: var(--accent); }
+    .dropzone.selected { border-color: var(--border-gry); border-style: solid; }
+
+    .dz-title {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 3px;
+      transition: color 0.2s;
+    }
+
+    .dropzone.selected .dz-title { color: var(--accent); }
+
+    .dz-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-family: "DM Mono", monospace;
+    }
+
+    /* ── CHIPS ── */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .chip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-family: "DM Mono", monospace;
+      font-size: 10.5px;
+      color: var(--muted);
+      transition: all var(--dur) var(--ease);
+    }
+
+    .chip-dot {
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* ── BUTTONS ── */
+    .btn-primary {
+      width: 100%;
+      padding: 11px 16px;
+      font-family: "DM Sans", sans-serif;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #f8fafc;
+      background: var(--accent);
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all var(--dur) var(--ease);
+      letter-spacing: 0.01em;
+      margin-bottom: 8px;
+    }
+
+    [data-theme="light"] .btn-primary { color: #fff; }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.07); }
+    .btn-primary:active:not(:disabled) { transform: scale(0.99); }
+    .btn-primary:disabled { opacity: 0.38; cursor: not-allowed; }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 10px 16px;
+      font-family: "DM Sans", sans-serif;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid var(--border-mid);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all var(--dur) var(--ease);
+      margin-bottom: 8px;
+    }
+
+    .btn-secondary:hover { color: var(--text); border-color: var(--muted); background: var(--surface-2); }
+
+    /* ── LOG ── */
+    .log-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      margin-top: 16px;
+    }
+
+    .log-clear {
+      font-family: "DM Mono", monospace;
+      font-size: 10px;
+      color: var(--hint);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 2px 5px;
+      border-radius: 4px;
+      transition: color var(--dur) var(--ease);
+    }
+
+    .log-clear:hover { color: var(--muted); }
+
+    .log {
+      background: var(--log-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-family: "DM Mono", monospace;
+      font-size: 11.5px;
+      color: var(--log-fg);
+      min-height: 96px;
+      max-height: 160px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      line-height: 1.65;
+      transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+    }
+
+    .log::-webkit-scrollbar { width: 3px; }
+    .log::-webkit-scrollbar-thumb { background: var(--hint); border-radius: 99px; }
+
+    .log-line { display: block; }
+    .log-line::before { content: '> '; opacity: 0.4; }
+    .log-line.ok   { color: var(--accent); }
+    .log-line.err  { color: var(--red); }
+    .log-line.warn { color: var(--amber); }
+    .log-line.info { color: var(--muted); }
+
+    /* ── DIVIDER ── */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 16px 0;
+      transition: border-color var(--dur) var(--ease);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px clamp(16px, 4vw, 48px) 40px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      transition: border-color var(--dur) var(--ease);
+    }
+
+    footer p {
+      font-size: 11.5px;
+      color: var(--hint);
+      font-family: "DM Mono", monospace;
+      transition: color var(--dur) var(--ease);
+    }
+
+    /* ── FADE-IN ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-head { animation: fadeUp 0.3s var(--ease) both; }
+    .tabs      { animation: fadeUp 0.3s var(--ease) 0.05s both; }
+    .panel     { animation: fadeUp 0.25s var(--ease) both; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 520px) {
+      .key-pill span { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <a class="brand" href="#">
+      <div class="brand-icon">
+        <svg viewBox="0 0 16 16"><path d="M8 1L1 5v6l7 4 7-4V5L8 1zm0 1.5L13.5 6l-1.5.87L8 4.6 4 6.87 2.5 6 8 2.5zM2 7.06l5.25 3.03V13.9L2 10.88V7.06zm6.75 6.84V10.1L14 7.06v3.82L8.75 13.9z"/></svg>
+      </div>
+      <span class="brand-name">Dash<b>Pack</b></span>
+    </a>
+
+    <div class="nav-right">
+      <div class="key-pill">
+        <div class="key-dot loaded" id="keyDot"></div>
+        <span id="keyLabel">chave ok</span>
+      </div>
+      <div class="theme-wrap">
+        <span class="theme-lbl" id="themeLbl">Escuro</span>
+        <button class="toggle" id="themeBtn" aria-label="Alternar tema"></button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main>
+
+    <div class="page-head">
+      <p class="eyebrow">DashPack Web</p>
+      <h1>Empacote e abra dashboards protegidos</h1>
+      <p>Selecione uma pasta para gerar um <code style="font-family:DM Mono,monospace;font-size:0.9em;padding:1px 5px;background:var(--accent-dim);border-radius:4px;color:var(--accent);">.dashpack</code> criptografado, ou carregue um pacote existente para restaurar e visualizar.</p>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab active" id="tabPack" onclick="switchTab('pack')">
+        <svg viewBox="0 0 16 16"><path d="M8 1L1 5v6l7 4 7-4V5L8 1zm0 1.5L13.5 6l-1.5.87L8 4.6 4 6.87 2.5 6 8 2.5zM2 7.06l5.25 3.03V13.9L2 10.88V7.06zm6.75 6.84V10.1L14 7.06v3.82L8.75 13.9z"/></svg>
+        Empacotar
+      </button>
+      <button class="tab" id="tabOpen" onclick="switchTab('open')">
+        <svg viewBox="0 0 16 16"><path d="M1.5 3A1.5 1.5 0 0 0 0 4.5V6h1V4.5a.5.5 0 0 1 .5-.5h3.879a1 1 0 0 1 .707.293l.828.828A2 2 0 0 0 8.328 6H15a1 1 0 0 1 1 1v5.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 12.5V8H0v4.5A2.5 2.5 0 0 0 2.5 15h11a2.5 2.5 0 0 0 2.5-2.5V7a2 2 0 0 0-2-2H8.328a1 1 0 0 1-.707-.293L6.793 3.88A2 2 0 0 0 5.378 3H1.5z"/></svg>
+        Abrir pacote
+      </button>
+    </div>
+
+    <!-- PACK PANEL -->
+    <div class="panel active" id="panelPack">
+      <div class="card">
+        <p class="section-label">Pasta do dashboard</p>
+
+        <div class="dropzone" id="packZone">
+          <input type="file" id="packInput" webkitdirectory multiple>
+          <div class="dz-icon">
+            <svg viewBox="0 0 16 16"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/><path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708l3-3z"/></svg>
+          </div>
+          <p class="dz-title" id="packZoneTitle">Selecionar pasta</p>
+          <p class="dz-sub">Raiz com index.html e assets</p>
+        </div>
+
+        <div class="chips">
+          <span class="chip"><span class="chip-dot"></span>até 2 000 arquivos</span>
+          <span class="chip"><span class="chip-dot"></span>128 MB antes da compressão</span>
+          <span class="chip"><span class="chip-dot"></span>Web Worker</span>
+        </div>
+
+        <button class="btn-primary" id="packBtn" disabled>Gerar .dashpack</button>
+
+        <div class="log-header">
+          <span class="section-label" style="margin:0">Output</span>
+          <button class="log-clear" onclick="resetLog('packLog','Aguardando seleção de pasta…','info')">limpar</button>
+        </div>
+        <div class="log" id="packLog"><span class="log-line info">Aguardando seleção de pasta…</span></div>
+      </div>
+    </div>
+
+    <!-- OPEN PANEL -->
+    <div class="panel" id="panelOpen">
+      <div class="card">
+        <p class="section-label">Arquivo .dashpack</p>
+
+        <div class="dropzone" id="openZone">
+          <input type="file" id="openInput" accept=".dashpack,application/octet-stream">
+          <div class="dz-icon">
+            <svg viewBox="0 0 16 16"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 0-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/><path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/></svg>
+          </div>
+          <p class="dz-title" id="openZoneTitle">Selecionar .dashpack</p>
+          <p class="dz-sub">Arquivo gerado pelo empacotador</p>
+        </div>
+
+        <div class="chips">
+          <span class="chip"><span class="chip-dot"></span>preview em nova guia</span>
+          <span class="chip"><span class="chip-dot"></span>cache IndexedDB · 6h</span>
+          <span class="chip"><span class="chip-dot"></span>SQLite via WASM</span>
+        </div>
+
+        <button class="btn-primary" id="openBtn" disabled>Abrir em nova guia</button>
+        <button class="btn-secondary" id="clearBtn">Limpar cache local</button>
+
+        <div class="log-header">
+          <span class="section-label" style="margin:0">Output</span>
+          <button class="log-clear" onclick="resetLog('openLog','Nenhum pacote carregado.','info')">limpar</button>
+        </div>
+        <div class="log" id="openLog"><span class="log-line info">Nenhum pacote carregado.</span></div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    <p>DashPack Web · Service Worker · Web Crypto · IndexedDB</p>
+    <p>chave: <span style="color:var(--accent)">••••••••••</span></p>
+  </footer>
+
+  <script type="module" src="index.js"></script>
+</body>
+</html>

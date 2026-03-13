@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Exemplo</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <h1>Dashboard de Vendas</h1>
+        <p>Exemplo estático com dados simulados.</p>
+      </div>
+      <button id="refreshBtn">Atualizar</button>
+    </header>
+
+    <section class="cards">
+      <div class="card">
+        <h2>Faturamento Total</h2>
+        <p id="totalRevenue">R$ 0,00</p>
+      </div>
+      <div class="card">
+        <h2>Pedidos Pagos</h2>
+        <p id="paidOrders">0</p>
+      </div>
+      <div class="card">
+        <h2>Pedidos Pendentes</h2>
+        <p id="pendingOrders">0</p>
+      </div>
+      <div class="card">
+        <h2>Ticket Médio</h2>
+        <p id="averageTicket">R$ 0,00</p>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Vendas Recentes</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Categoria</th>
+            <th>Valor</th>
+            <th>Data</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="salesTableBody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

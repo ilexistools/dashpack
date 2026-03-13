@@ -1,0 +1,14 @@
+{
+  "name": "dashpack-browser-wasm",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:wasm": "node tools/build-wasm.js"
+  },
+  "devDependencies": {
+    "wabt": "^1.0.38"
+  },
+  "dependencies": {
+    "sql.js": "^1.14.1"
+  }
+}

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DashPack Web - Abrir pacote</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="shell">
+    <nav class="topnav">
+      <a href="index.html">Inicio</a>
+      <a href="pack.html">Empacotar</a>
+      <a href="open.html" aria-current="page">Abrir pacote</a>
+    </nav>
+
+    <section class="hero compact">
+      <p class="eyebrow">Abrir</p>
+      <h1>Restaurar e visualizar pacote</h1>
+      <p class="lede">A chave vem do servidor e o preview abre em nova guia.</p>
+    </section>
+
+    <article class="panel single">
+      <div class="panel-head">
+        <h2>Arquivo .dashpack</h2>
+        <p>Selecione o pacote e abra o dashboard restaurado no navegador.</p>
+      </div>
+
+      <label class="field">
+        <span>Arquivo do pacote</span>
+        <input id="openInput" type="file" accept=".dashpack,application/octet-stream">
+      </label>
+
+      <div class="config-box">
+        <strong>Chave da aplicação</strong>
+        <span id="keyStatus">Carregando configuração...</span>
+      </div>
+
+      <div class="button-row">
+        <button id="openButton" class="primary" data-label="Abrir em nova guia">Abrir em nova guia</button>
+        <button id="clearCacheButton" class="secondary" type="button">Limpar cache local</button>
+      </div>
+
+      <p id="viewerStatus" class="inline-status">Nenhum pacote carregado.</p>
+      <pre id="openLog" class="log"></pre>
+    </article>
+  </main>
+  <script type="module" src="open.js"></script>
+</body>
+</html>

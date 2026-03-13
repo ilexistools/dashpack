@@ -1,0 +1,29 @@
+# Node dependencies
+browser-wasm/node_modules/
+
+# Generated WASM / local build artifacts
+browser-wasm/wasm/*.wasm
+
+# Runtime caches and local data
+browser-wasm/.DS_Store
+browser-wasm/Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editor / IDE
+.vscode/
+.idea/
+*.suo
+*.user
+*.userossc
+*.sln.docstates
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
