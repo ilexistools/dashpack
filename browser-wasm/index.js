@@ -4,6 +4,7 @@ import { runWorker } from "./lib/worker-client.js";
 import { assertBrowserSupport } from "./lib/ui.js";
 
 const scopeUrl = new URL("./", window.location.href);
+const isPreviewMode = new URL(window.location.href).searchParams.has("session");
 
 const elements = {
   html: document.documentElement,
@@ -46,6 +47,11 @@ boot().catch((error) => {
 });
 
 async function boot() {
+  if (isPreviewMode) {
+    document.body.classList.add("preview-mode");
+    return;
+  }
+
   assertBrowserSupport();
   initTheme();
   initDropzones();
@@ -210,7 +216,7 @@ async function handleOpen() {
       files: result.files,
     });
 
-    const previewUrl = new URL(`preview-shell.html?session=${encodeURIComponent(sessionId)}`, scopeUrl);
+    const previewUrl = new URL(`index.html?session=${encodeURIComponent(sessionId)}`, scopeUrl);
     const previewWindow = window.open(previewUrl.href, "_blank", "noopener");
     if (!previewWindow) {
       throw new Error("O navegador bloqueou a nova guia. Permita pop-ups para este site.");

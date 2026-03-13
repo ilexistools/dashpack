@@ -88,6 +88,11 @@
       grid-template-rows: var(--nav-h) 1fr var(--footer-h);
     }
 
+    body.preview-mode {
+      display: block;
+      overflow: auto;
+    }
+
     /* ── NAV ── */
     nav {
       position: relative;
@@ -650,6 +655,44 @@
       line-height: 1;
     }
 
+    .preview-state {
+      display: none;
+      min-height: 100vh;
+      place-items: center;
+      padding: 24px;
+    }
+
+    body.preview-mode nav,
+    body.preview-mode main,
+    body.preview-mode footer {
+      display: none;
+    }
+
+    body.preview-mode .preview-state {
+      display: grid;
+    }
+
+    .preview-card {
+      max-width: 720px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .preview-card h1 {
+      margin: 0 0 10px;
+      font-size: 1.4rem;
+    }
+
+    .preview-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
     /* ── FADE-IN ── */
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(10px); }
@@ -773,6 +816,13 @@
 </head>
 <body>
 
+  <div class="preview-state">
+    <div class="preview-card">
+      <h1>Carregando preview</h1>
+      <p id="message">Abrindo os arquivos do pacote em memoria.</p>
+    </div>
+  </div>
+
   <!-- NAV -->
   <nav>
     <a class="brand" href="#">
@@ -883,5 +933,7 @@
   </footer>
 
   <script type="module" src="index.js"></script>
+  <script src="vendor/sqljs/sql-wasm.js"></script>
+  <script src="preview-shell.js"></script>
 </body>
 </html>

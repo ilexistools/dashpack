@@ -8,7 +8,7 @@ Projeto web separado para rodar via XAMPP.
 2. Edite `config.js` e defina `dashpackKey`.
 3. Copie a pasta `browser-wasm` para o `htdocs` do XAMPP.
 4. Acesse `http://localhost/browser-wasm/`.
-5. Use `pack.html` para empacotar e `open.html` para abrir o pacote.
+5. Use `index.html` para empacotar e abrir o pacote.
 
 ## Como preparar a pasta para empacotamento
 

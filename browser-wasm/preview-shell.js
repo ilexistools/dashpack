@@ -5,17 +5,16 @@ const scopeUrl = new URL("./", window.location.href);
 const messageNode = document.getElementById("message");
 let sqlRuntime;
 const sqliteCache = new Map();
+const sessionId = new URL(window.location.href).searchParams.get("session");
 
-boot().catch((error) => {
-  messageNode.textContent = error.message;
-});
+if (sessionId && messageNode) {
+  document.body.classList.add("preview-mode");
+  boot().catch((error) => {
+    messageNode.textContent = error.message;
+  });
+}
 
 async function boot() {
-  const sessionId = new URL(window.location.href).searchParams.get("session");
-  if (!sessionId) {
-    throw new Error("Sessao de preview ausente.");
-  }
-
   const db = await openDatabase();
   const session = await loadSession(db, sessionId);
   if (!session) {
