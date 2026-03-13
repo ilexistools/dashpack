@@ -46,15 +46,26 @@ async function boot() {
   bindEvents();
 
   setKeyState("", "carregando...");
-  const config = await loadClientConfig();
-  dashpackKey = config.dashpackKey;
-  setKeyState("loaded", "chave ok");
-
-  await registerServiceWorker(scopeUrl);
-  await cleanupExpiredSessions();
+  try {
+    const config = await loadClientConfig();
+    dashpackKey = config.dashpackKey;
+    setKeyState("loaded", "chave ok");
+  } catch (error) {
+    setKeyState("error", "falha na chave");
+    throw error;
+  }
 
   resetLog("packLog", "Aguardando seleção de pasta…", "info");
   resetLog("openLog", "Nenhum pacote carregado.", "info");
+  refreshActionState();
+
+  try {
+    await registerServiceWorker(scopeUrl);
+    await cleanupExpiredSessions();
+  } catch (error) {
+    appendLog("packLog", `Aviso: ${error.message}`, "warn");
+    appendLog("openLog", `Aviso: ${error.message}`, "warn");
+  }
 }
 
 function initTheme() {
@@ -105,7 +116,7 @@ function handlePackSelection() {
   elements.packZoneTitle.textContent = count
     ? `${count} arquivo${count !== 1 ? "s" : ""} selecionado${count !== 1 ? "s" : ""}`
     : "Selecionar pasta";
-  elements.packBtn.disabled = count === 0 || !dashpackKey;
+  refreshActionState();
   resetLog("packLog", count ? "" : "Aguardando seleção de pasta…", "info");
   if (count) {
     appendLog("packLog", `${count} arquivo(s) prontos para empacotamento.`, "ok");
@@ -116,7 +127,7 @@ function handleOpenSelection() {
   const file = elements.openInput.files[0];
   elements.openZone.classList.toggle("selected", Boolean(file));
   elements.openZoneTitle.textContent = file ? file.name : "Selecionar .dashpack";
-  elements.openBtn.disabled = !file || !dashpackKey;
+  refreshActionState();
   resetLog("openLog", file ? "" : "Nenhum pacote carregado.", "info");
   if (file) {
     appendLog("openLog", `${file.name} · ${formatBytes(file.size)}`, "ok");
@@ -219,11 +230,19 @@ async function handleClearCache() {
 }
 
 function setKeyState(stateClass, label) {
-  elements.keyDot.classList.remove("loaded", "error");
-  if (stateClass) {
-    elements.keyDot.classList.add(stateClass);
+  if (elements.keyDot) {
+    elements.keyDot.classList.remove("loaded", "error");
+    if (stateClass) {
+      elements.keyDot.classList.add(stateClass);
+    }
   }
-  elements.keyLabel.textContent = label;
+  if (elements.keyLabel) {
+    elements.keyLabel.textContent = label;
+  }
+  refreshActionState();
+}
+
+function refreshActionState() {
   elements.packBtn.disabled = !dashpackKey || elements.packInput.files.length === 0;
   elements.openBtn.disabled = !dashpackKey || !elements.openInput.files[0];
 }
