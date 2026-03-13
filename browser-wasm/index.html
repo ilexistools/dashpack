@@ -250,6 +250,40 @@
       max-width: 340px;
     }
 
+    .tabs-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tabs-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-left: auto;
+    }
+
+    .password-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .password-toggle input {
+      accent-color: var(--accent);
+    }
+
     .tab {
       display: flex;
       align-items: center;
@@ -474,6 +508,60 @@
       background: var(--surface-2);
     }
 
+    .password-box {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      width: 248px;
+      padding: 4px 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-mid);
+      border-radius: 8px;
+      transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease), color var(--dur) var(--ease);
+    }
+
+    .password-box.active {
+      display: inline-flex;
+    }
+
+    .password-input {
+      width: 100%;
+      min-width: 0;
+      padding: 3px 4px;
+      font-family: "DM Mono", monospace;
+      font-size: 12px;
+      color: var(--text);
+      background: transparent;
+      border: 0;
+      outline: none;
+    }
+
+    .password-box:focus-within {
+      border-color: var(--border-gry);
+    }
+
+    .password-input::placeholder {
+      color: var(--hint);
+    }
+
+    .password-tool {
+      border: 0;
+      background: transparent;
+      color: var(--hint);
+      font-family: "DM Mono", monospace;
+      font-size: 10.5px;
+      padding: 4px 5px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
+      white-space: nowrap;
+    }
+
+    .password-tool:hover {
+      color: var(--text);
+      background: var(--accent-dim);
+    }
+
     /* ── LOG ── */
     .log-header {
       display: flex;
@@ -597,9 +685,26 @@
         max-width: 100%;
       }
 
+      .tabs-row {
+        align-items: stretch;
+      }
+
+      .tabs-actions {
+        width: 100%;
+        margin-left: 0;
+      }
+
       .tab {
         padding: 8px 10px;
         font-size: 12px;
+      }
+
+      .password-toggle {
+        width: fit-content;
+      }
+
+      .password-box {
+        width: min(100%, 248px);
       }
 
       .card {
@@ -685,15 +790,28 @@
     </div>
 
     <!-- TABS -->
-    <div class="tabs">
-      <button class="tab active" id="tabPack" onclick="switchTab('pack')">
-        <svg viewBox="0 0 16 16"><path d="M8 1L1 5v6l7 4 7-4V5L8 1zm0 1.5L13.5 6l-1.5.87L8 4.6 4 6.87 2.5 6 8 2.5zM2 7.06l5.25 3.03V13.9L2 10.88V7.06zm6.75 6.84V10.1L14 7.06v3.82L8.75 13.9z"/></svg>
-        Empacotar
-      </button>
-      <button class="tab" id="tabOpen" onclick="switchTab('open')">
-        <svg viewBox="0 0 16 16"><path d="M1.5 3A1.5 1.5 0 0 0 0 4.5V6h1V4.5a.5.5 0 0 1 .5-.5h3.879a1 1 0 0 1 .707.293l.828.828A2 2 0 0 0 8.328 6H15a1 1 0 0 1 1 1v5.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 12.5V8H0v4.5A2.5 2.5 0 0 0 2.5 15h11a2.5 2.5 0 0 0 2.5-2.5V7a2 2 0 0 0-2-2H8.328a1 1 0 0 1-.707-.293L6.793 3.88A2 2 0 0 0 5.378 3H1.5z"/></svg>
-        Abrir pacote
-      </button>
+    <div class="tabs-row">
+      <div class="tabs">
+        <button class="tab active" id="tabPack" onclick="switchTab('pack')">
+          <svg viewBox="0 0 16 16"><path d="M8 1L1 5v6l7 4 7-4V5L8 1zm0 1.5L13.5 6l-1.5.87L8 4.6 4 6.87 2.5 6 8 2.5zM2 7.06l5.25 3.03V13.9L2 10.88V7.06zm6.75 6.84V10.1L14 7.06v3.82L8.75 13.9z"/></svg>
+          Empacotar
+        </button>
+        <button class="tab" id="tabOpen" onclick="switchTab('open')">
+          <svg viewBox="0 0 16 16"><path d="M1.5 3A1.5 1.5 0 0 0 0 4.5V6h1V4.5a.5.5 0 0 1 .5-.5h3.879a1 1 0 0 1 .707.293l.828.828A2 2 0 0 0 8.328 6H15a1 1 0 0 1 1 1v5.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 12.5V8H0v4.5A2.5 2.5 0 0 0 2.5 15h11a2.5 2.5 0 0 0 2.5-2.5V7a2 2 0 0 0-2-2H8.328a1 1 0 0 1-.707-.293L6.793 3.88A2 2 0 0 0 5.378 3H1.5z"/></svg>
+          Abrir pacote
+        </button>
+      </div>
+      <div class="tabs-actions">
+        <label class="password-toggle" for="customPasswordToggle">
+          <input type="checkbox" id="customPasswordToggle">
+          <span>Senha</span>
+        </label>
+        <div class="password-box" id="passwordBox">
+          <input class="password-input" id="customPasswordInput" type="password" autocomplete="off" spellcheck="false" placeholder="Digite ou cole a senha">
+          <button class="password-tool" id="pastePasswordBtn" type="button">Colar</button>
+          <button class="password-tool" id="togglePasswordBtn" type="button" aria-label="Mostrar senha">Ver</button>
+        </div>
+      </div>
     </div>
 
     <!-- PACK PANEL -->

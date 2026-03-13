@@ -13,6 +13,11 @@ const elements = {
   keyLabel: document.getElementById("keyLabel"),
   tabPack: document.getElementById("tabPack"),
   tabOpen: document.getElementById("tabOpen"),
+  customPasswordToggle: document.getElementById("customPasswordToggle"),
+  passwordBox: document.getElementById("passwordBox"),
+  customPasswordInput: document.getElementById("customPasswordInput"),
+  pastePasswordBtn: document.getElementById("pastePasswordBtn"),
+  togglePasswordBtn: document.getElementById("togglePasswordBtn"),
   panelPack: document.getElementById("panelPack"),
   panelOpen: document.getElementById("panelOpen"),
   packInput: document.getElementById("packInput"),
@@ -100,6 +105,10 @@ function bindEvents() {
   elements.packBtn.addEventListener("click", handlePack);
   elements.openBtn.addEventListener("click", handleOpen);
   elements.clearBtn.addEventListener("click", handleClearCache);
+  elements.customPasswordToggle.addEventListener("change", handlePasswordModeChange);
+  elements.customPasswordInput.addEventListener("input", refreshActionState);
+  elements.pastePasswordBtn.addEventListener("click", handlePastePassword);
+  elements.togglePasswordBtn.addEventListener("click", handleTogglePasswordVisibility);
 }
 
 function switchTab(tab) {
@@ -150,7 +159,7 @@ async function handlePack() {
         path: file.webkitRelativePath || file.name,
         bytes: await file.arrayBuffer(),
       }))),
-      password: dashpackKey,
+      password: getActivePassword(),
     };
 
     appendLog("packLog", "Worker instanciado. Aguardando conclusão…", "info");
@@ -184,7 +193,7 @@ async function handleOpen() {
 
     const payload = {
       packageBytes: await file.arrayBuffer(),
-      password: dashpackKey,
+      password: getActivePassword(),
     };
 
     appendLog("openLog", "Worker instanciado. Aguardando conclusão…", "info");
@@ -229,6 +238,49 @@ async function handleClearCache() {
   }
 }
 
+function handlePasswordModeChange() {
+  elements.passwordBox.classList.toggle("active", elements.customPasswordToggle.checked);
+  if (!elements.customPasswordToggle.checked) {
+    elements.customPasswordInput.value = "";
+    elements.customPasswordInput.type = "password";
+    elements.togglePasswordBtn.textContent = "Ver";
+    elements.togglePasswordBtn.setAttribute("aria-label", "Mostrar senha");
+  }
+  refreshActionState();
+}
+
+async function handlePastePassword() {
+  try {
+    const clipboardText = await navigator.clipboard.readText();
+    elements.customPasswordInput.value = clipboardText.trim();
+    refreshActionState();
+    elements.customPasswordInput.focus();
+  } catch (error) {
+    const logId = elements.panelPack.classList.contains("active") ? "packLog" : "openLog";
+    appendLog(logId, `Nao foi possivel ler a area de transferencia: ${error.message}`, "warn");
+  }
+}
+
+function handleTogglePasswordVisibility() {
+  const isVisible = elements.customPasswordInput.type === "text";
+  elements.customPasswordInput.type = isVisible ? "password" : "text";
+  elements.togglePasswordBtn.textContent = isVisible ? "Ver" : "Ocultar";
+  elements.togglePasswordBtn.setAttribute("aria-label", isVisible ? "Mostrar senha" : "Ocultar senha");
+  elements.customPasswordInput.focus();
+}
+
+function getActivePassword() {
+  if (!elements.customPasswordToggle.checked) {
+    return dashpackKey;
+  }
+
+  const customPassword = elements.customPasswordInput.value.trim();
+  if (!customPassword) {
+    throw new Error("Informe a senha manual ou desmarque a opcao Senha.");
+  }
+  return customPassword;
+}
+
 function setKeyState(stateClass, label) {
   if (elements.keyDot) {
     elements.keyDot.classList.remove("loaded", "error");
@@ -243,8 +295,12 @@ function setKeyState(stateClass, label) {
 }
 
 function refreshActionState() {
-  elements.packBtn.disabled = !dashpackKey || elements.packInput.files.length === 0;
-  elements.openBtn.disabled = !dashpackKey || !elements.openInput.files[0];
+  const hasPassword = elements.customPasswordToggle.checked
+    ? Boolean(elements.customPasswordInput.value.trim())
+    : Boolean(dashpackKey);
+
+  elements.packBtn.disabled = !hasPassword || elements.packInput.files.length === 0;
+  elements.openBtn.disabled = !hasPassword || !elements.openInput.files[0];
 }
 
 function setBusy(button, busy, busyLabel) {
