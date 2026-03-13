@@ -1,8 +1,11 @@
 # Node dependencies
 browser-wasm/node_modules/
+desktop/node_modules/
 
 # Generated WASM / local build artifacts
 browser-wasm/wasm/*.wasm
+desktop/dist/
+desktop/release/
 
 # Runtime caches and local data
 browser-wasm/.DS_Store

@@ -1,8 +1,12 @@
-# DashPack Web
+# DashPack
 
-Produto web para empacotar e executar dashboards estáticos diretamente no navegador.
+Produto para empacotar e executar dashboards estáticos em duas modalidades:
+
+- web em `browser-wasm/`
+- desktop com Electron em `desktop/`
 
 O projeto ativo está em [browser-wasm](/f:/workspace_coped/DASH-PACK/browser-wasm).
+O shell desktop está em [desktop](/f:/workspace_coped/DASH-PACK/desktop).
 
 ## Visao geral
 
@@ -157,6 +161,21 @@ Abra:
 
 ```text
 http://localhost/browser-wasm/
+```
+
+## Desktop com Electron
+
+No diretório [desktop](/f:/workspace_coped/DASH-PACK/desktop):
+
+```powershell
+npm install
+npm run start
+```
+
+Para gerar `.exe`:
+
+```powershell
+npm run dist
 ```
 
 ### 5. Se houver cache antigo

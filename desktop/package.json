@@ -1,0 +1,42 @@
+{
+  "name": "dashpack-desktop",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable nsis"
+  },
+  "devDependencies": {
+    "electron": "^36.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.dashpack.desktop",
+    "productName": "DashPack",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "static-server.js"
+    ],
+    "extraResources": [
+      {
+        "from": "../browser-wasm",
+        "to": "browser-wasm",
+        "filter": [
+          "**/*",
+          "!node_modules{,/**}"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        "portable",
+        "nsis"
+      ]
+    }
+  }
+}
