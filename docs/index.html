@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DashPack Web</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    /* ── TOKENS ── */
+    [data-theme="dark"] {
+      --bg:           #0e1117;
+      --surface:      #161b24;
+      --surface-2:    #1c2333;
+      --surface-3:    #222d3a;
+      --border:       rgba(255,255,255,0.07);
+      --border-mid:   rgba(255,255,255,0.11);
+      --border-gry:   rgba(148,163,184,0.22);
+      --text:         #e5e7eb;
+      --muted:        #7a8d99;
+      --hint:         #3a4c58;
+      --accent:       #cbd5e1;
+      --accent-dim:   rgba(148,163,184,0.10);
+      --accent-glow:  rgba(148,163,184,0.08);
+      --red:          #f87171;
+      --amber:        #fbbf24;
+      --log-bg:       #080d10;
+      --log-fg:       #cbd5e1;
+      --shadow:       0 1px 3px rgba(0,0,0,0.4), 0 8px 32px rgba(0,0,0,0.35);
+      --shadow-sm:    0 1px 2px rgba(0,0,0,0.3);
+      --nav-bg:       rgba(14,17,23,0.88);
+    }
+
+    [data-theme="light"] {
+      --bg:           #f0f4f1;
+      --surface:      #ffffff;
+      --surface-2:    #f5f8f5;
+      --surface-3:    #eaf0ea;
+      --border:       rgba(0,0,0,0.08);
+      --border-mid:   rgba(0,0,0,0.13);
+      --border-gry:   rgba(71,85,105,0.18);
+      --text:         #141923;
+      --muted:        #5b6472;
+      --hint:         #94a3b8;
+      --accent:       #374151;
+      --accent-dim:   rgba(75,85,99,0.09);
+      --accent-glow:  rgba(75,85,99,0.05);
+      --red:          #c0392b;
+      --amber:        #9a6c00;
+      --log-bg:       #f4f8f5;
+      --log-fg:       #374151;
+      --shadow:       0 1px 3px rgba(0,0,0,0.06), 0 8px 32px rgba(0,0,0,0.08);
+      --shadow-sm:    0 1px 2px rgba(0,0,0,0.05);
+      --nav-bg:       rgba(240,244,241,0.90);
+    }
+
+    :root {
+      --radius:    10px;
+      --radius-sm: 7px;
+      --radius-xs: 5px;
+      --ease:      cubic-bezier(.4,0,.2,1);
+      --dur:       0.18s;
+      --nav-h:     52px;
+      --footer-h:  42px;
+      --page-gap:  12px;
+    }
+
+    /* ── BASE ── */
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: "DM Sans", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+      -webkit-font-smoothing: antialiased;
+      display: grid;
+      grid-template-rows: var(--nav-h) 1fr var(--footer-h);
+    }
+
+    body.preview-mode {
+      display: block;
+      overflow: auto;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: relative;
+      z-index: 50;
+      height: var(--nav-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(14px, 3vw, 32px);
+      background: var(--nav-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      background: var(--accent-dim);
+      border: 1px solid var(--border-gry);
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: background var(--dur) var(--ease);
+    }
+
+    .brand-icon svg { width: 14px; height: 14px; fill: var(--accent); }
+
+    .brand-name {
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      transition: color var(--dur) var(--ease);
+    }
+
+    .brand-name b { color: var(--accent); font-weight: 600; }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .key-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-family: "DM Mono", monospace;
+      font-size: 11px;
+      color: var(--muted);
+      transition: all var(--dur) var(--ease);
+    }
+
+    .key-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--hint);
+      flex-shrink: 0;
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+
+    .key-dot.loaded { background: var(--accent); box-shadow: 0 0 7px rgba(203,213,225,0.5); }
+    .key-dot.error  { background: var(--red); }
+
+    .theme-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .theme-lbl {
+      font-size: 12px;
+      color: var(--muted);
+      transition: color var(--dur) var(--ease);
+    }
+
+    .toggle {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-mid);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all var(--dur) var(--ease);
+      flex-shrink: 0;
+    }
+
+    .toggle::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      transition: transform var(--dur) var(--ease);
+    }
+
+    [data-theme="light"] .toggle::after { transform: translateX(20px); }
+
+    /* ── MAIN ── */
+    main {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px clamp(14px, 3vw, 32px) 10px;
+      min-height: 0;
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      gap: var(--page-gap);
+      overflow: hidden;
+    }
+
+    /* ── PAGE HEADER ── */
+    .page-head {
+      margin-bottom: 0;
+      min-height: 0;
+    }
+
+    .page-head h1 {
+      font-size: clamp(1.32rem, 2.2vw, 1.85rem);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.08;
+      color: var(--text);
+      margin-bottom: 6px;
+      transition: color var(--dur) var(--ease);
+    }
+
+    .page-head p {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.42;
+      max-width: 72ch;
+    }
+
+    /* ── TABS ── */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 0;
+      max-width: 340px;
+    }
+
+    .tabs-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tabs-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-left: auto;
+    }
+
+    .password-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .password-toggle input {
+      accent-color: var(--accent);
+    }
+
+    .tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 12px;
+      font-family: "DM Sans", sans-serif;
+      font-size: 12.5px;
+      font-weight: 400;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all var(--dur) var(--ease);
+      letter-spacing: 0.01em;
+    }
+
+    .tab:hover {
+      color: var(--text);
+      background: var(--surface-2);
+      border-color: var(--border);
+    }
+
+    .tab.active {
+      color: var(--accent);
+      background: var(--accent-dim);
+      border-color: var(--border-gry);
+      font-weight: 500;
+    }
+
+    .tab svg {
+      width: 13px;
+      height: 13px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    /* ── PANEL ── */
+    .panel {
+      display: none;
+      min-height: 0;
+      height: 100%;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    /* ── CARD ── */
+    .card {
+      height: 100%;
+      min-height: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+      display: grid;
+      grid-template-rows: auto auto auto auto 1fr;
+      gap: 10px;
+      overflow: hidden;
+    }
+
+    /* Open panel has one extra button (btn-secondary) */
+    #panelOpen .card {
+      grid-template-rows: auto auto auto auto auto 1fr;
+    }
+
+    /* ── SECTION LABEL ── */
+    .section-label {
+      font-family: "DM Mono", monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--hint);
+      margin-bottom: 0;
+      transition: color var(--dur) var(--ease);
+    }
+
+    /* ── DROPZONE ── */
+    .dropzone {
+      position: relative;
+      border: 1.5px dashed var(--border-mid);
+      border-radius: var(--radius);
+      background: var(--surface-2);
+      padding: 18px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s var(--ease);
+      margin-bottom: 0;
+      min-height: 0;
+    }
+
+    .dropzone:hover, .dropzone.drag-over {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+    }
+
+    .dropzone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .dz-icon {
+      width: 34px;
+      height: 34px;
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      display: grid;
+      place-items: center;
+      margin: 0 auto 8px;
+      transition: all 0.2s var(--ease);
+    }
+
+    .dz-icon svg {
+      width: 15px;
+      height: 15px;
+      fill: var(--muted);
+      transition: fill 0.2s;
+    }
+
+    .dropzone.selected .dz-icon { background: var(--accent-dim); border-color: var(--border-gry); }
+    .dropzone.selected .dz-icon svg { fill: var(--accent); }
+    .dropzone.selected { border-color: var(--border-gry); border-style: solid; }
+
+    .dz-title {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 2px;
+      transition: color 0.2s;
+    }
+
+    .dropzone.selected .dz-title { color: var(--accent); }
+
+    .dz-sub {
+      font-size: 10.5px;
+      color: var(--muted);
+      font-family: "DM Mono", monospace;
+      line-height: 1.35;
+    }
+
+    /* ── CHIPS ── */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 0;
+    }
+
+    .chip {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      font-family: "DM Mono", monospace;
+      font-size: 10.5px;
+      color: var(--muted);
+      transition: all var(--dur) var(--ease);
+    }
+
+    .chip-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* ── BUTTONS ── */
+    .btn-primary {
+      width: 100%;
+      padding: 10px 14px;
+      font-family: "DM Sans", sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      color: #f8fafc;
+      background: var(--accent);
+      border: none;
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all var(--dur) var(--ease);
+      letter-spacing: 0.01em;
+      margin-bottom: 0;
+      min-height: 40px;
+    }
+
+    [data-theme="light"] .btn-primary { color: #fff; }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.07); }
+    .btn-primary:active:not(:disabled) { transform: scale(0.99); }
+    .btn-primary:disabled { opacity: 0.38; cursor: not-allowed; }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 9px 14px;
+      font-family: "DM Sans", sans-serif;
+      font-size: 12.5px;
+      font-weight: 400;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid var(--border-mid);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition: all var(--dur) var(--ease);
+      margin-bottom: 0;
+      min-height: 38px;
+    }
+
+    .btn-secondary:hover {
+      color: var(--text);
+      border-color: var(--muted);
+      background: var(--surface-2);
+    }
+
+    .password-box {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      width: 248px;
+      padding: 4px 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-mid);
+      border-radius: 8px;
+      transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease), color var(--dur) var(--ease);
+    }
+
+    .password-box.active {
+      display: inline-flex;
+    }
+
+    .password-input {
+      width: 100%;
+      min-width: 0;
+      padding: 3px 4px;
+      font-family: "DM Mono", monospace;
+      font-size: 12px;
+      color: var(--text);
+      background: transparent;
+      border: 0;
+      outline: none;
+    }
+
+    .password-box:focus-within {
+      border-color: var(--border-gry);
+    }
+
+    .password-input::placeholder {
+      color: var(--hint);
+    }
+
+    .password-tool {
+      border: 0;
+      background: transparent;
+      color: var(--hint);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
+      flex-shrink: 0;
+    }
+
+    .password-tool:hover {
+      color: var(--text);
+      background: var(--accent-dim);
+    }
+
+    .password-tool svg {
+      width: 14px;
+      height: 14px;
+      fill: currentColor;
+    }
+
+    /* ── LOG ── */
+    .log-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0;
+      margin-top: 2px;
+    }
+
+    .log-clear {
+      font-family: "DM Mono", monospace;
+      font-size: 10px;
+      color: var(--hint);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 2px 5px;
+      border-radius: 4px;
+      transition: color var(--dur) var(--ease);
+    }
+
+    .log-clear:hover { color: var(--muted); }
+
+    .log {
+      background: var(--log-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-family: "DM Mono", monospace;
+      font-size: 10.5px;
+      color: var(--log-fg);
+      min-height: 0;
+      height: 100%;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      line-height: 1.5;
+      transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+    }
+
+    .log::-webkit-scrollbar { width: 3px; }
+    .log::-webkit-scrollbar-thumb { background: var(--hint); border-radius: 99px; }
+
+    .log-line { display: block; }
+    .log-line::before { content: '> '; opacity: 0.4; }
+    .log-line.ok   { color: var(--accent); }
+    .log-line.err  { color: var(--red); }
+    .log-line.warn { color: var(--amber); }
+    .log-line.info { color: var(--muted); }
+
+    /* ── DIVIDER ── */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 16px 0;
+      transition: border-color var(--dur) var(--ease);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      width: 100%;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 0 clamp(14px, 3vw, 32px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color var(--dur) var(--ease);
+    }
+
+    footer p {
+      font-size: 10.5px;
+      color: var(--hint);
+      font-family: "DM Mono", monospace;
+      transition: color var(--dur) var(--ease);
+      line-height: 1;
+    }
+
+    .preview-state {
+      display: none;
+      min-height: 100vh;
+      place-items: center;
+      padding: 24px;
+    }
+
+    body.preview-mode nav,
+    body.preview-mode main,
+    body.preview-mode footer {
+      display: none;
+    }
+
+    body.preview-mode .preview-state {
+      display: grid;
+    }
+
+    .preview-card {
+      max-width: 720px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .preview-card h1 {
+      margin: 0 0 10px;
+      font-size: 1.4rem;
+    }
+
+    .preview-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* ── FADE-IN ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-head { animation: fadeUp 0.3s var(--ease) both; }
+    .tabs      { animation: fadeUp 0.3s var(--ease) 0.05s both; }
+    .panel     { animation: fadeUp 0.25s var(--ease) both; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 640px) {
+      :root {
+        --nav-h: 50px;
+        --footer-h: 38px;
+        --page-gap: 10px;
+      }
+
+      nav {
+        padding: 0 12px;
+      }
+
+      .theme-lbl {
+        display: none;
+      }
+
+      main {
+        padding: 10px 12px 8px;
+      }
+
+      .page-head h1 {
+        font-size: 1.18rem;
+        margin-bottom: 4px;
+      }
+
+      .page-head p {
+        font-size: 0.77rem;
+        line-height: 1.34;
+      }
+
+      .tabs {
+        max-width: 100%;
+      }
+
+      .tabs-row {
+        align-items: stretch;
+      }
+
+      .tabs-actions {
+        width: 100%;
+        margin-left: 0;
+      }
+
+      .tab {
+        padding: 8px 10px;
+        font-size: 12px;
+      }
+
+      .password-toggle {
+        width: fit-content;
+      }
+
+      .password-box {
+        width: min(100%, 248px);
+      }
+
+      .card {
+        padding: 14px;
+        gap: 8px;
+      }
+
+      .dropzone {
+        padding: 14px 12px;
+      }
+
+      .dz-icon {
+        width: 30px;
+        height: 30px;
+        margin-bottom: 6px;
+      }
+
+      .dz-title {
+        font-size: 12px;
+      }
+
+      .dz-sub {
+        font-size: 10px;
+      }
+
+      .btn-primary,
+      .btn-secondary {
+        min-height: 36px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+      }
+
+      .log {
+        font-size: 10px;
+        padding: 9px 10px;
+      }
+
+      footer {
+        padding: 0 12px;
+      }
+
+      footer p {
+        font-size: 10px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .brand-name {
+        font-size: 14px;
+      }
+
+      .tab svg {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="preview-state">
+    <div class="preview-card">
+      <h1>Carregando preview</h1>
+      <p id="message">Abrindo os arquivos do pacote em memoria.</p>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <nav>
+    <a class="brand" href="#">
+      <div class="brand-icon">
+        <svg viewBox="0 0 16 16"><path d="M8 1L1 5v6l7 4 7-4V5L8 1zm0 1.5L13.5 6l-1.5.87L8 4.6 4 6.87 2.5 6 8 2.5zM2 7.06l5.25 3.03V13.9L2 10.88V7.06zm6.75 6.84V10.1L14 7.06v3.82L8.75 13.9z"/></svg>
+      </div>
+      <span class="brand-name">Dash<b>Pack</b></span>
+    </a>
+
+    <div class="nav-right">
+      <div class="theme-wrap">
+        <span class="theme-lbl" id="themeLbl">Escuro</span>
+        <button class="toggle" id="themeBtn" aria-label="Alternar tema"></button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main>
+
+    <div class="page-head">
+      <h1>Empacote e abra dashboards</h1>
+      <p>Selecione uma pasta para gerar um <code style="font-family:DM Mono,monospace;font-size:0.9em;padding:1px 5px;background:var(--accent-dim);border-radius:4px;color:var(--accent);">.dashpack</code>, ou carregue um pacote para visualizar.</p>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs-row">
+      <div class="tabs">
+        <button class="tab active" id="tabPack" onclick="switchTab('pack')">
+          <svg viewBox="0 0 16 16"><path d="M8 1L1 5v6l7 4 7-4V5L8 1zm0 1.5L13.5 6l-1.5.87L8 4.6 4 6.87 2.5 6 8 2.5zM2 7.06l5.25 3.03V13.9L2 10.88V7.06zm6.75 6.84V10.1L14 7.06v3.82L8.75 13.9z"/></svg>
+          Empacotar
+        </button>
+        <button class="tab" id="tabOpen" onclick="switchTab('open')">
+          <svg viewBox="0 0 16 16"><path d="M1.5 3A1.5 1.5 0 0 0 0 4.5V6h1V4.5a.5.5 0 0 1 .5-.5h3.879a1 1 0 0 1 .707.293l.828.828A2 2 0 0 0 8.328 6H15a1 1 0 0 1 1 1v5.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 12.5V8H0v4.5A2.5 2.5 0 0 0 2.5 15h11a2.5 2.5 0 0 0 2.5-2.5V7a2 2 0 0 0-2-2H8.328a1 1 0 0 1-.707-.293L6.793 3.88A2 2 0 0 0 5.378 3H1.5z"/></svg>
+          Abrir pacote
+        </button>
+      </div>
+      <div class="tabs-actions">
+        <label class="password-toggle" for="customPasswordToggle">
+          <input type="checkbox" id="customPasswordToggle">
+          <span>Senha</span>
+        </label>
+        <div class="password-box" id="passwordBox">
+          <input class="password-input" id="customPasswordInput" type="password" autocomplete="off" spellcheck="false" placeholder="Digite ou cole a senha">
+          <button class="password-tool" id="pastePasswordBtn" type="button" aria-label="Colar senha" title="Colar senha">
+            <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 1.5a1.5 1.5 0 0 1 1.493 1.356L11.5 3H13a1.5 1.5 0 0 1 1.493 1.356L14.5 4.5v9a1.5 1.5 0 0 1-1.356 1.493L13 15h-7a1.5 1.5 0 0 1-1.493-1.356L4.5 13.5V12H3a1.5 1.5 0 0 1-1.493-1.356L1.5 10.5v-7a1.5 1.5 0 0 1 1.356-1.493L3 2h1.5l.007-.144A1.5 1.5 0 0 1 6 1.5h4zm3 4h-7a.5.5 0 0 0-.492.41L5.5 6v7.5a.5.5 0 0 0 .41.492L6 14h7a.5.5 0 0 0 .492-.41L13.5 13.5v-7a.5.5 0 0 0-.41-.492L13 6h-1v1a.5.5 0 0 1-1 0V6H8.5a.5.5 0 0 1 0-1H13zM10 2.5H6a.5.5 0 0 0-.492.41L5.5 3v1.5h5V3a.5.5 0 0 0-.41-.492L10 2.5zm-5.5.5H3a.5.5 0 0 0-.492.41L2.5 3.5v7a.5.5 0 0 0 .41.492L3 11h1.5V4.5z"/></svg>
+          </button>
+          <button class="password-tool" id="togglePasswordBtn" type="button" aria-label="Mostrar senha" title="Mostrar senha">
+            <svg id="togglePasswordIcon" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3c3.302 0 5.91 2.146 7.295 4.63a.75.75 0 0 1 0 .74C13.91 10.854 11.302 13 8 13S2.09 10.854.705 8.37a.75.75 0 0 1 0-.74C2.09 5.146 4.698 3 8 3zm0 1.5c-2.545 0-4.66 1.57-5.777 3.5C3.34 9.93 5.455 11.5 8 11.5S12.66 9.93 13.777 8C12.66 6.07 10.545 4.5 8 4.5zm0 1.25a2.25 2.25 0 1 1 0 4.5a2.25 2.25 0 0 1 0-4.5zm0 1.5a.75.75 0 1 0 0 1.5a.75.75 0 0 0 0-1.5z"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PACK PANEL -->
+    <div class="panel active" id="panelPack">
+      <div class="card">
+        <p class="section-label">Pasta do dashboard</p>
+
+        <div class="dropzone" id="packZone">
+          <input type="file" id="packInput" webkitdirectory multiple>
+          <div class="dz-icon">
+            <svg viewBox="0 0 16 16"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/><path d="M7.646 1.146a.5.5 0 0 1 .708 0l3 3a.5.5 0 0 1-.708.708L8.5 2.707V11.5a.5.5 0 0 1-1 0V2.707L5.354 4.854a.5.5 0 1 1-.708-.708l3-3z"/></svg>
+          </div>
+          <p class="dz-title" id="packZoneTitle">Selecionar pasta</p>
+          <p class="dz-sub">Raiz com index.html e assets</p>
+        </div>
+
+        <button class="btn-primary" id="packBtn" disabled>Gerar .dashpack</button>
+
+        <div class="log-header">
+          <span class="section-label" style="margin:0">Output</span>
+          <button class="log-clear" onclick="resetLog('packLog','Aguardando seleção de pasta…','info')">limpar</button>
+        </div>
+        <div class="log" id="packLog"><span class="log-line info">Aguardando seleção de pasta…</span></div>
+      </div>
+    </div>
+
+    <!-- OPEN PANEL -->
+    <div class="panel" id="panelOpen">
+      <div class="card">
+        <p class="section-label">Arquivo .dashpack</p>
+
+        <div class="dropzone" id="openZone">
+          <input type="file" id="openInput" accept=".dashpack,application/octet-stream">
+          <div class="dz-icon">
+            <svg viewBox="0 0 16 16"><path d="M.5 9.9a.5.5 0 0 1 .5.5v2.5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2.5a.5.5 0 0 1 1 0v2.5a2 2 0 0 0-2 2H2a2 2 0 0 1-2-2v-2.5a.5.5 0 0 1 .5-.5z"/><path d="M7.646 11.854a.5.5 0 0 0 .708 0l3-3a.5.5 0 0 0-.708-.708L8.5 10.293V1.5a.5.5 0 0 0-1 0v8.793L5.354 8.146a.5.5 0 1 0-.708.708l3 3z"/></svg>
+          </div>
+          <p class="dz-title" id="openZoneTitle">Selecionar .dashpack</p>
+          <p class="dz-sub">Arquivo gerado pelo empacotador</p>
+        </div>
+
+        <button class="btn-primary" id="openBtn" disabled>Abrir em nova guia</button>
+        <button class="btn-secondary" id="clearBtn">Limpar cache local</button>
+
+        <div class="log-header">
+          <span class="section-label" style="margin:0">Output</span>
+          <button class="log-clear" onclick="resetLog('openLog','Nenhum pacote carregado.','info')">limpar</button>
+        </div>
+        <div class="log" id="openLog"><span class="log-line info">Nenhum pacote carregado.</span></div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer>
+    <p>Versão 1.0.0 - Github: <a href="https://github.com/ilexistools/dashpack" target="_blank">https://github.com/ilexistools/dashpack</a></p>
+  </footer>
+
+  <script type="module" src="index.js"></script>
+  <script src="vendor/sqljs/sql-wasm.js"></script>
+  <script src="preview-shell.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+export const MAGIC = "DASHPW01";
+export const VERSION = 2;
+export const HEADER_SIZE = 108;
+export const DB_NAME = "dashpack-browser";
+export const FILE_STORE = "virtual-files";
+export const SESSION_STORE = "sessions";
+export const MAX_FILES = 2000;
+export const MAX_TOTAL_BYTES = 128 * 1024 * 1024;
+export const SESSION_TTL_MS = 6 * 60 * 60 * 1000;
