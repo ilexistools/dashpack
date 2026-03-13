@@ -18,6 +18,7 @@ const elements = {
   customPasswordInput: document.getElementById("customPasswordInput"),
   pastePasswordBtn: document.getElementById("pastePasswordBtn"),
   togglePasswordBtn: document.getElementById("togglePasswordBtn"),
+  togglePasswordIcon: document.getElementById("togglePasswordIcon"),
   panelPack: document.getElementById("panelPack"),
   panelOpen: document.getElementById("panelOpen"),
   packInput: document.getElementById("packInput"),
@@ -243,8 +244,9 @@ function handlePasswordModeChange() {
   if (!elements.customPasswordToggle.checked) {
     elements.customPasswordInput.value = "";
     elements.customPasswordInput.type = "password";
-    elements.togglePasswordBtn.textContent = "Ver";
     elements.togglePasswordBtn.setAttribute("aria-label", "Mostrar senha");
+    elements.togglePasswordBtn.setAttribute("title", "Mostrar senha");
+    elements.togglePasswordIcon.innerHTML = '<path d="M8 3c3.302 0 5.91 2.146 7.295 4.63a.75.75 0 0 1 0 .74C13.91 10.854 11.302 13 8 13S2.09 10.854.705 8.37a.75.75 0 0 1 0-.74C2.09 5.146 4.698 3 8 3zm0 1.5c-2.545 0-4.66 1.57-5.777 3.5C3.34 9.93 5.455 11.5 8 11.5S12.66 9.93 13.777 8C12.66 6.07 10.545 4.5 8 4.5zm0 1.25a2.25 2.25 0 1 1 0 4.5a2.25 2.25 0 0 1 0-4.5zm0 1.5a.75.75 0 1 0 0 1.5a.75.75 0 0 0 0-1.5z"/>';
   }
   refreshActionState();
 }
@@ -264,8 +266,11 @@ async function handlePastePassword() {
 function handleTogglePasswordVisibility() {
   const isVisible = elements.customPasswordInput.type === "text";
   elements.customPasswordInput.type = isVisible ? "password" : "text";
-  elements.togglePasswordBtn.textContent = isVisible ? "Ver" : "Ocultar";
   elements.togglePasswordBtn.setAttribute("aria-label", isVisible ? "Mostrar senha" : "Ocultar senha");
+  elements.togglePasswordBtn.setAttribute("title", isVisible ? "Mostrar senha" : "Ocultar senha");
+  elements.togglePasswordIcon.innerHTML = isVisible
+    ? '<path d="M8 3c3.302 0 5.91 2.146 7.295 4.63a.75.75 0 0 1 0 .74C13.91 10.854 11.302 13 8 13S2.09 10.854.705 8.37a.75.75 0 0 1 0-.74C2.09 5.146 4.698 3 8 3zm0 1.5c-2.545 0-4.66 1.57-5.777 3.5C3.34 9.93 5.455 11.5 8 11.5S12.66 9.93 13.777 8C12.66 6.07 10.545 4.5 8 4.5zm0 1.25a2.25 2.25 0 1 1 0 4.5a2.25 2.25 0 0 1 0-4.5zm0 1.5a.75.75 0 1 0 0 1.5a.75.75 0 0 0 0-1.5z"/>'
+    : '<path d="M1.146 1.146a.5.5 0 1 1 .708.708l1.443 1.443A8.892 8.892 0 0 1 8 2.5c3.302 0 5.91 2.146 7.295 4.63a.75.75 0 0 1 0 .74a10.23 10.23 0 0 1-2.271 2.691l1.33 1.33a.5.5 0 0 1-.708.708l-12.5-12.5zm11.088 8.26A9.13 9.13 0 0 0 13.777 7.5C12.66 5.57 10.545 4 8 4a7.92 7.92 0 0 0-3.97 1.05l1.43 1.43A2.25 2.25 0 0 1 9.52 10.54l2.715 2.715zm-3.43-.602L6.196 6.196a1.25 1.25 0 0 0 2.608 2.608zM5.06 7.474L2.223 4.637A10.236 10.236 0 0 0 .705 7.13a.75.75 0 0 0 0 .74C2.09 10.354 4.698 12.5 8 12.5c1.12 0 2.173-.247 3.12-.68l-1.295-1.295A7.07 7.07 0 0 1 8 11C5.455 11 3.34 9.43 2.223 7.5A9.14 9.14 0 0 1 3.56 5.77l.793.793A2.24 2.24 0 0 0 5.06 7.474z"/>';
   elements.customPasswordInput.focus();
 }
 
